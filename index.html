@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#4ecba8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tiroides">
+  <link rel="manifest" href="manifest.json">
+  <title>Reto Dieta de la Tiroides</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #111111;
+      --card: #1a1a1a;
+      --card2: #0d1f1a;
+      --accent: #4ecba8;
+      --primary: #1a6b5c;
+      --gold: #fbbf24;
+      --cta: #22c55e;
+      --text: #ffffff;
+      --muted: #9ca3af;
+      --border: #2a2a2a;
+      --nav-h: 64px;
+      --header-h: 60px;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ── ONBOARDING ── */
+    #onboarding {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 100; padding: 24px;
+    }
+    #onboarding.hidden { display: none; }
+
+    .slide { display: none; flex-direction: column; align-items: center; text-align: center; gap: 20px; width: 100%; max-width: 360px; }
+    .slide.active { display: flex; animation: fadeIn 0.3s ease; }
+    .slide-emoji { font-size: 80px; line-height: 1; }
+    .slide h2 { font-family: 'Montserrat', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); }
+    .slide p { font-size: 16px; color: var(--muted); line-height: 1.6; }
+
+    .dots { display: flex; gap: 8px; margin-top: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transition: background 0.2s; }
+    .dot.active { background: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent); color: #fff; border: none; border-radius: 14px;
+      padding: 16px 32px; font-family: 'Montserrat', sans-serif; font-size: 17px;
+      font-weight: 700; cursor: pointer; width: 100%; max-width: 320px;
+      letter-spacing: 0.5px; transition: opacity 0.2s; margin-top: 8px;
+    }
+    .btn-primary:active { opacity: 0.85; }
+
+    .btn-ghost {
+      background: transparent; color: var(--muted); border: none;
+      font-size: 15px; cursor: pointer; padding: 8px 16px;
+    }
+
+    #name-screen {
+      display: none; flex-direction: column; align-items: center; text-align: center;
+      gap: 20px; width: 100%; max-width: 360px;
+    }
+    #name-screen.active { display: flex; animation: fadeIn 0.3s ease; }
+    #name-screen h2 { font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 800; }
+    #name-screen p { color: var(--muted); font-size: 15px; }
+
+    .input-field {
+      width: 100%; padding: 16px 18px; background: var(--card); border: 1.5px solid #333;
+      border-radius: 14px; color: var(--text); font-size: 16px; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: var(--accent); }
+    .input-field::placeholder { color: var(--muted); }
+
+    /* ── APP SHELL ── */
+    #app { display: none; height: 100%; flex-direction: column; }
+    #app.active { display: flex; }
+
+    #header {
+      height: var(--header-h); min-height: var(--header-h);
+      background: #111; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    }
+    .header-logo { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 800; color: var(--accent); }
+    .header-greeting { font-size: 13px; color: var(--muted); text-align: right; }
+    .header-greeting span { color: var(--text); font-weight: 600; }
+
+    #content {
+      flex: 1; overflow-y: auto; overflow-x: hidden;
+      padding: calc(var(--header-h) + 16px) 16px calc(var(--nav-h) + 16px);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab { display: none; animation: fadeIn 0.2s ease; }
+    .tab.active { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    #bottom-nav {
+      height: var(--nav-h); min-height: var(--nav-h);
+      background: #111; border-top: 1px solid var(--border);
+      display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      overflow-x: auto;
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 3px; cursor: pointer;
+      color: #6b7280; transition: color 0.2s; padding: 6px 4px;
+      border: none; background: transparent; min-width: 52px;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-item.active.nav-cortisol { color: var(--gold); }
+    .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-label { font-size: 9px; font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.3px; }
+
+    /* ── TOAST ── */
+    #cortisol-toast {
+      position: fixed; top: calc(var(--header-h) + 12px); left: 16px; right: 16px;
+      background: var(--cta); color: #fff; border-radius: 14px; padding: 14px 18px;
+      font-size: 14px; font-weight: 600; z-index: 300; text-align: center;
+      opacity: 0; transform: translateY(-10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+    }
+    #cortisol-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card); border-radius: 16px;
+      padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .card-accent { background: var(--primary); color: #fff; }
+    .card-dark2 { background: var(--card2); }
+    .card-green { background: rgba(34,197,94,0.12); border: 1.5px solid var(--cta); }
+    .card-alert { background: rgba(239,68,68,0.08); border: 1.5px solid rgba(239,68,68,0.3); }
+
+    .card-title {
+      font-family: 'Montserrat', sans-serif; font-size: 13px;
+      font-weight: 600; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.8px; margin-bottom: 6px;
+    }
+    .card-value { font-family: 'Montserrat', sans-serif; font-size: 28px; font-weight: 800; }
+    .card-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    h2.section-title {
+      font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 800;
+      margin-bottom: 6px;
+    }
+    p.section-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+    /* ── VENTANAS TAB ── */
+    .day-card { position: relative; overflow: hidden; }
+    .day-card-top { display: flex; justify-content: space-between; align-items: center; }
+    .day-date { font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 800; color: #fff; }
+    .day-sub { font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 3px; }
+
+    .circle-wrap { position: relative; width: 64px; height: 64px; }
+    .circle-bg { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 5; }
+    .circle-prog { fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 5;
+      stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%;
+      transition: stroke-dashoffset 0.5s ease; }
+    .circle-text { position: absolute; inset: 0; display: flex; align-items: center;
+      justify-content: center; font-family: 'Montserrat', sans-serif;
+      font-size: 15px; font-weight: 800; color: #fff; }
+
+    .streak-card { display: flex; align-items: center; gap: 14px; }
+    .streak-icon { font-size: 36px; }
+    .streak-text { font-family: 'Montserrat', sans-serif; font-size: 16px; font-weight: 700; }
+    .streak-sub { font-size: 13px; color: var(--muted); }
+
+    .step-card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      margin-bottom: 10px; display: flex; align-items: flex-start; gap: 14px;
+      cursor: pointer; transition: background 0.2s, border 0.2s;
+      border: 1.5px solid transparent;
+    }
+    .step-card.done { background: rgba(34,197,94,0.08); border-color: var(--cta); }
+    .step-card.done .step-title { text-decoration: line-through; color: var(--muted); }
+    .step-emoji { font-size: 26px; flex-shrink: 0; }
+    .step-title { font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .step-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .step-check {
+      margin-left: auto; flex-shrink: 0; width: 28px; height: 28px;
+      border-radius: 50%; border: 2px solid #444; display: flex; align-items: center;
+      justify-content: center; font-size: 14px; transition: background 0.2s, border-color 0.2s;
+    }
+    .step-card.done .step-check { background: var(--cta); border-color: var(--cta); }
+
+    #complete-banner {
+      display: none; background: rgba(34,197,94,0.12); border: 1.5px solid var(--cta);
+      border-radius: 16px; padding: 20px; text-align: center; margin-top: 8px;
+      animation: popIn 0.4s ease;
+    }
+    #complete-banner.show { display: block; }
+    .complete-emoji { font-size: 40px; }
+    .complete-title { font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 800;
+      color: var(--cta); margin: 8px 0 6px; }
+    .complete-text { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .confetti-piece {
+      position: fixed; width: 8px; height: 8px; border-radius: 2px;
+      animation: confettiDrop 2s ease-in forwards;
+      pointer-events: none; z-index: 200;
+    }
+    @keyframes confettiDrop {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .btn-reminder {
+      width: 100%; padding: 14px; background: var(--card2); border: 1.5px solid var(--accent);
+      border-radius: 14px; color: var(--accent); font-family: 'Montserrat', sans-serif;
+      font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn-reminder:active { background: rgba(78,203,168,0.1); }
+
+    /* ── MENÚ TAB ── */
+    .stats-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+    .stats-row::-webkit-scrollbar { display: none; }
+    .stat-card {
+      background: var(--card); border-radius: 14px; padding: 14px 16px;
+      flex-shrink: 0; min-width: 110px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-val { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 800; }
+
+    .menu-section { font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 700;
+      color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; margin: 14px 0 8px; }
+    .menu-option { background: var(--bg2); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+    .menu-option-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .menu-option-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .menu-opt-label { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 6px; text-transform: uppercase; }
+
+    .food-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .food-chip { background: rgba(78,203,168,0.1); border: 1px solid rgba(78,203,168,0.25);
+      color: var(--accent); font-size: 12px; font-weight: 600; padding: 6px 10px;
+      border-radius: 20px; }
+
+    .avoid-list { list-style: none; padding: 0; }
+    .avoid-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px;
+      color: var(--muted); padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .avoid-list li:last-child { border-bottom: none; }
+    .avoid-x { color: #ef4444; font-weight: 700; flex-shrink: 0; }
+
+    /* ── MANUAL TAB ── */
+    .expand-card {
+      background: var(--card); border-radius: 16px; margin-bottom: 12px; overflow: hidden;
+    }
+    .expand-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px; cursor: pointer; gap: 12px;
+    }
+    .expand-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .expand-icon { font-size: 24px; flex-shrink: 0; }
+    .expand-title { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 800; line-height: 1.3; }
+    .expand-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .expand-chevron { font-size: 16px; color: var(--muted); flex-shrink: 0; transition: transform 0.3s; }
+    .expand-card.open .expand-chevron { transform: rotate(180deg); }
+    .expand-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+      padding: 0 18px;
+    }
+    .expand-card.open .expand-body { max-height: 5000px; padding: 0 18px 18px; }
+
+    .inner-item { background: var(--bg2); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .inner-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+    .inner-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    .tip-box {
+      background: var(--card2); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0;
+      padding: 12px 14px; margin-top: 12px; font-size: 13px; color: var(--muted); line-height: 1.5;
+    }
+
+    .rules-list { list-style: none; padding: 0; counter-reset: rules; }
+    .rules-list li { display: flex; gap: 10px; font-size: 13px; color: var(--muted);
+      padding: 8px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+    .rules-list li:last-child { border-bottom: none; }
+    .rule-num { background: var(--accent); color: #fff; border-radius: 50%;
+      width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0; }
+
+    /* ── ENERGÍA TAB ── */
+    .timeline { position: relative; padding-left: 24px; margin: 8px 0 14px; }
+    .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0;
+      width: 2px; background: var(--border); }
+    .tl-item { position: relative; margin-bottom: 16px; }
+    .tl-dot { position: absolute; left: -20px; top: 4px; width: 12px; height: 12px;
+      border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+    .tl-label { font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700;
+      color: var(--accent); margin-bottom: 3px; }
+    .tl-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .food-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+    .food-g-item { background: var(--bg2); border-radius: 10px; padding: 10px 12px; }
+    .food-g-emoji { font-size: 20px; margin-bottom: 4px; }
+    .food-g-name { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+    .food-g-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    .option-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .option-chip { background: rgba(78,203,168,0.1); border: 1px solid rgba(78,203,168,0.2);
+      color: var(--accent); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 20px; }
+
+    /* ── SUEÑO TAB ── */
+    .cortisol-timeline { display: flex; flex-direction: column; gap: 0; }
+    .ct-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0;
+      border-bottom: 1px solid var(--border); }
+    .ct-item:last-child { border-bottom: none; }
+    .ct-time { font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 700;
+      color: var(--accent); min-width: 70px; flex-shrink: 0; }
+    .ct-emoji { font-size: 22px; flex-shrink: 0; }
+    .ct-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .strategy-card { background: var(--bg2); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .strategy-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; display: flex; gap: 8px; }
+    .strategy-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* ── BONOS TAB ── */
+    .bonus-card {
+      background: var(--card); border-radius: 16px; margin-bottom: 12px;
+      overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .bonus-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px; cursor: pointer; gap: 12px;
+    }
+    .bonus-left { display: flex; align-items: center; gap: 12px; }
+    .bonus-emoji { font-size: 28px; flex-shrink: 0; }
+    .bonus-title { font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 700; line-height: 1.3; }
+    .bonus-badge {
+      font-size: 10px; font-weight: 700; color: var(--gold); background: rgba(251,191,36,0.12);
+      border: 1px solid rgba(251,191,36,0.3); border-radius: 20px; padding: 3px 10px;
+      display: inline-block; margin-top: 4px; letter-spacing: 0.3px;
+    }
+    .bonus-chevron { font-size: 18px; color: var(--muted); flex-shrink: 0; transition: transform 0.3s; }
+    .bonus-card.open .bonus-chevron { transform: rotate(180deg); }
+    .bonus-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+      padding: 0 18px;
+    }
+    .bonus-card.open .bonus-body { max-height: 5000px; padding: 0 18px 18px; }
+    .bonus-intro { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+    .bonus-section { font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700;
+      color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; margin: 14px 0 8px; }
+    .bonus-step { background: var(--bg2); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .bonus-step-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+    .bonus-step-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    /* Shopping list */
+    .shop-section-title { font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700;
+      color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 0 8px; }
+    .shop-item { display: flex; align-items: center; gap: 12px; padding: 10px 0;
+      border-bottom: 1px solid var(--border); cursor: pointer; }
+    .shop-item:last-child { border-bottom: none; }
+    .shop-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #444;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s; font-size: 13px; }
+    .shop-item.checked .shop-check { background: var(--accent); border-color: var(--accent); }
+    .shop-item.checked .shop-label { text-decoration: line-through; color: var(--muted); }
+    .shop-label { font-size: 13px; }
+    .shop-avoid-item { display: flex; align-items: center; gap: 10px; padding: 8px 0;
+      border-bottom: 1px solid var(--border); font-size: 13px; color: #ef4444; }
+    .shop-avoid-item:last-child { border-bottom: none; }
+
+    /* Batidos */
+    .batido-card { background: var(--bg2); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .batido-title { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .batido-label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase;
+      letter-spacing: 0.5px; margin-bottom: 5px; margin-top: 10px; }
+    .batido-ing { font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .batido-benefit { background: rgba(78,203,168,0.1); border: 1px solid rgba(78,203,168,0.2);
+      border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--accent);
+      margin-top: 8px; line-height: 1.5; }
+
+    /* Análisis medicos */
+    .analysis-item { background: var(--bg2); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .analysis-num { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700;
+      color: var(--accent); margin-bottom: 4px; }
+    .analysis-name { font-size: 14px; font-weight: 700; }
+    .interp-item { background: var(--bg2); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+    .interp-trigger { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+    .interp-meaning { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ── CORTISOL PREMIUM TAB ── */
+    .premium-badge {
+      display: block; background: var(--gold); color: #1a0a00;
+      border-radius: 12px; padding: 10px 16px; text-align: center;
+      font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800;
+      letter-spacing: 0.5px; margin-bottom: 12px;
+    }
+    .module-card {
+      background: var(--card); border-radius: 16px; margin-bottom: 12px;
+      overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .module-card.border-gold { border-left: 4px solid var(--gold); }
+    .module-card.border-accent { border-left: 4px solid var(--accent); }
+    .module-card.border-blue { border-left: 4px solid #1e3a5f; }
+    .module-card.border-secret { background: #1a150a; border: 1.5px solid var(--gold); }
+    .module-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px; cursor: pointer; gap: 12px;
+    }
+    .module-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .module-icon { font-size: 24px; flex-shrink: 0; }
+    .module-title { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 800; line-height: 1.3; }
+    .module-badge {
+      font-size: 10px; font-weight: 700; color: var(--gold);
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3);
+      border-radius: 20px; padding: 3px 10px; display: inline-block; margin-top: 4px;
+    }
+    .module-chevron { font-size: 16px; color: var(--muted); flex-shrink: 0; transition: transform 0.3s; }
+    .module-card.open .module-chevron { transform: rotate(180deg); }
+    .module-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+      padding: 0 18px;
+    }
+    .module-card.open .module-body { max-height: 5000px; padding: 0 18px 18px; }
+    .module-intro { font-size: 14px; color: #d1d5db; line-height: 1.6; margin-bottom: 14px; }
+    .module-section {
+      font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700;
+      color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; margin: 14px 0 8px;
+    }
+    .module-step { background: #111; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .module-step-title { font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 6px; }
+    .module-step-desc { font-size: 13px; color: #d1d5db; line-height: 1.6; }
+
+    .ingredient-list { padding-left: 0; list-style: none; margin-bottom: 12px; }
+    .ingredient-list li { font-size: 13px; color: var(--muted); padding: 4px 0; padding-left: 16px; position: relative; }
+    .ingredient-list li::before { content: "•"; position: absolute; left: 0; color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<!-- ── ONBOARDING ── -->
+<div id="onboarding">
+  <div class="slide active" id="slide-1">
+    <div class="slide-emoji">🦋</div>
+    <h2>Bienvenida a tu Protocolo</h2>
+    <p>Sincroniza tu alimentación con tus ritmos hormonales naturales para despertar tu tiroides y recuperar tu energía.</p>
+  </div>
+  <div class="slide" id="slide-2">
+    <div class="slide-emoji">📊</div>
+    <h2>Registra tu Progreso</h2>
+    <p>Anota cómo te sientes cada día. Energía, sueño y bienestar. Tu cuerpo empieza a responder desde la primera semana.</p>
+  </div>
+  <div class="slide" id="slide-3">
+    <div class="slide-emoji">🎁</div>
+    <h2>4 Bonos Exclusivos Incluidos</h2>
+    <p>Todo lo que necesitas para transformar tu metabolismo, en un solo lugar.</p>
+  </div>
+  <div id="name-screen">
+    <div class="slide-emoji">✨</div>
+    <h2>¿Cuál es tu nombre?</h2>
+    <p>Personalizaremos tu experiencia del protocolo para ti.</p>
+    <input type="text" class="input-field" id="user-name-input" placeholder="Escribe tu nombre" maxlength="30">
+    <button class="btn-primary" onclick="startProtocol()">Comenzar mi Protocolo</button>
+  </div>
+  <div class="dots" id="onboarding-dots">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+  <button class="btn-primary" id="ob-next-btn" onclick="nextSlide()">Siguiente →</button>
+  <button class="btn-ghost" id="ob-skip-btn" onclick="skipToName()">Omitir</button>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+  <div id="header">
+    <div class="header-logo">🦋 Tiroides</div>
+    <div class="header-greeting" id="greeting">¡Buenos días, <span id="greeting-name">amiga</span>!</div>
+  </div>
+
+  <div id="content">
+
+    <!-- TAB 1: VENTANAS -->
+    <div class="tab active" id="tab-ventanas">
+      <h2 class="section-title">Ventanas Hormonales</h2>
+      <p class="section-sub" id="ritual-date-label">Hoy es un gran día para comprometerte.</p>
+
+      <div class="card card-accent day-card">
+        <div class="day-card-top">
+          <div>
+            <div class="day-date" id="today-date">—</div>
+            <div class="day-sub" id="day-n">Día — de tu protocolo</div>
+          </div>
+          <div class="circle-wrap">
+            <svg viewBox="0 0 64 64" width="64" height="64">
+              <circle class="circle-bg" cx="32" cy="32" r="27"/>
+              <circle class="circle-prog" id="progress-ring" cx="32" cy="32" r="27"
+                stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+            </svg>
+            <div class="circle-text" id="progress-pct">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-dark2">
+        <div class="streak-card">
+          <div class="streak-icon">🔥</div>
+          <div>
+            <div class="streak-text"><span id="streak-count">0</span> días seguidos</div>
+            <div class="streak-sub">¡Sigue así!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:16px;font-weight:800;margin-bottom:4px;">Tu Protocolo de Hoy</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Completa cada ventana hormonal</p>
+
+        <div class="step-card" id="step-1" onclick="toggleStep(1)">
+          <div class="step-emoji">⏰</div>
+          <div style="flex:1;">
+            <div class="step-title">Ventana del Despertar (6-9 AM)</div>
+            <div class="step-desc">Desayuna dentro de la primera hora después de despertar. Este es el pico natural de T3 y T4. Tu metabolismo está en su punto máximo.</div>
+          </div>
+          <div class="step-check" id="check-1"></div>
+        </div>
+
+        <div class="step-card" id="step-2" onclick="toggleStep(2)">
+          <div class="step-emoji">🥗</div>
+          <div style="flex:1;">
+            <div class="step-title">Almuerzo Estratégico (12-14 PM)</div>
+            <div class="step-desc">Haz tu comida más abundante del día en este horario. Tu sensibilidad a la insulina es óptima y tu cuerpo procesa los nutrientes con máxima eficiencia.</div>
+          </div>
+          <div class="step-check" id="check-2"></div>
+        </div>
+
+        <div class="step-card" id="step-3" onclick="toggleStep(3)">
+          <div class="step-emoji">🌅</div>
+          <div style="flex:1;">
+            <div class="step-title">Cena Temprana (antes de las 19 PM)</div>
+            <div class="step-desc">Cena ligera y temprana. Tu tiroides entra en modo de descanso. Evita carbohidratos simples y comidas pesadas que interfieren con tu recuperación nocturna.</div>
+          </div>
+          <div class="step-check" id="check-3"></div>
+        </div>
+
+        <div class="step-card" id="step-4" onclick="toggleStep(4)">
+          <div class="step-emoji">💧</div>
+          <div style="flex:1;">
+            <div class="step-title">Hidratación Hormonal</div>
+            <div class="step-desc">2 litros de agua al día. El agua tibia con limón en ayunas activa las enzimas digestivas y potencia la detoxificación hormonal.</div>
+          </div>
+          <div class="step-check" id="check-4"></div>
+        </div>
+
+        <div class="step-card" id="step-5" onclick="toggleStep(5)">
+          <div class="step-emoji">☀️</div>
+          <div style="flex:1;">
+            <div class="step-title">Exposición Solar (10-15 min)</div>
+            <div class="step-desc">Luz solar matutina que activa la vitamina D y regula tu ritmo circadiano. Esto sincroniza tu reloj hormonal y mejora la conversión de T4 en T3.</div>
+          </div>
+          <div class="step-check" id="check-5"></div>
+        </div>
+      </div>
+
+      <div id="complete-banner">
+        <div class="complete-emoji">🎉</div>
+        <div class="complete-title">¡Protocolo del día completo!</div>
+        <div class="complete-text">Tu tiroides está trabajando contigo. Mañana continúas con más energía.</div>
+      </div>
+
+      <button class="btn-reminder" onclick="showReminder()">⏰ Configurar Recordatorio Matutino</button>
+    </div>
+
+    <!-- TAB 2: MENÚ -->
+    <div class="tab" id="tab-menu">
+      <h2 class="section-title">Menú Estratégico — 21 Días</h2>
+      <p class="section-sub">Alimentación sincronizada con tu tiroides</p>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">🥗 Día actual</div>
+          <div class="stat-val" id="menu-day-current">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">✅ Completados</div>
+          <div class="stat-val" id="menu-day-completed">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">🎯 Restantes</div>
+          <div class="stat-val" id="menu-day-remaining">—</div>
+        </div>
+      </div>
+
+      <div class="card" id="menu-today-card">
+        <h3 id="menu-today-title" style="font-family:'Montserrat',sans-serif;font-size:16px;font-weight:800;margin-bottom:14px;">Menú del Día</h3>
+
+        <div class="menu-section">🌅 Desayuno (7-9 AM)</div>
+        <div class="menu-option">
+          <div class="menu-opt-label">Opción 1</div>
+          <div class="menu-option-desc">Bowl de avena con canela, miel natural y frutas frescas (manzana o pera). Rico en fibra y energía sostenida.</div>
+        </div>
+        <div class="menu-option">
+          <div class="menu-opt-label">Opción 2</div>
+          <div class="menu-option-desc">Tostadas con pan sin sal y mermelada natural casera, con frutas frescas de temporada.</div>
+        </div>
+        <div class="menu-option">
+          <div class="menu-opt-label">Bebida</div>
+          <div class="menu-option-desc">Café o té con agua mineral. Sin lácteos.</div>
+        </div>
+
+        <div class="menu-section">🥗 Almuerzo (12-14 PM)</div>
+        <div class="menu-option">
+          <div class="menu-opt-label">Opción 1</div>
+          <div class="menu-option-desc">Ensalada fresca con pollo a la plancha, vegetales variados y aceite de oliva extra virgen.</div>
+        </div>
+        <div class="menu-option">
+          <div class="menu-opt-label">Opción 2</div>
+          <div class="menu-option-desc">Arroz integral con verduras salteadas y proteína magra (pollo o pavo).</div>
+        </div>
+        <div class="menu-option">
+          <div class="menu-opt-label">Opción 3</div>
+          <div class="menu-option-desc">Wrap casero con pan sin sal, hummus casero y vegetales crujientes.</div>
+        </div>
+
+        <div class="menu-section">🌙 Cena (antes 19 PM)</div>
+        <div class="menu-option">
+          <div class="menu-opt-label">Opción 1</div>
+          <div class="menu-option-desc">Pollo o pavo horneado con hierbas aromáticas, papas cocidas y verduras al vapor.</div>
+        </div>
+        <div class="menu-option">
+          <div class="menu-opt-label">Opción 2</div>
+          <div class="menu-option-desc">Arroz integral cocido con vegetales frescos salteados en aceite de oliva y cúrcuma.</div>
+        </div>
+        <div class="menu-option">
+          <div class="menu-opt-label">Opción 3</div>
+          <div class="menu-option-desc">Sopa casera sin sal yodada ni lácteos, rica en vegetales y proteína magra.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;margin-bottom:12px;">Alimentos Permitidos Hoy</h3>
+        <div class="food-chips">
+          <span class="food-chip">🥑 Aguacate</span>
+          <span class="food-chip">🫐 Arándanos</span>
+          <span class="food-chip">🐔 Pollo</span>
+          <span class="food-chip">🦃 Pavo</span>
+          <span class="food-chip">🥦 Brócoli (cocido)</span>
+          <span class="food-chip">🥕 Zanahoria</span>
+          <span class="food-chip">🍚 Arroz integral</span>
+          <span class="food-chip">🌾 Avena</span>
+          <span class="food-chip">🥜 Nueces (pocas)</span>
+          <span class="food-chip">🍋 Limón</span>
+          <span class="food-chip">🫚 Aceite de oliva</span>
+          <span class="food-chip">🍯 Miel natural</span>
+          <span class="food-chip">☕ Café</span>
+          <span class="food-chip">🍵 Té verde</span>
+        </div>
+      </div>
+
+      <div class="card card-alert">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;margin-bottom:12px;">❌ Bloqueadores Hormonales</h3>
+        <ul class="avoid-list">
+          <li><span class="avoid-x">✗</span>Pescados de mar y mariscos (ricos en yodo)</li>
+          <li><span class="avoid-x">✗</span>Productos lácteos (leche, queso, yogur)</li>
+          <li><span class="avoid-x">✗</span>Sal yodada (usar sal común)</li>
+          <li><span class="avoid-x">✗</span>Yema de huevo en exceso</li>
+          <li><span class="avoid-x">✗</span>Alimentos ultraprocesados</li>
+          <li><span class="avoid-x">✗</span>Azúcares refinados</li>
+          <li><span class="avoid-x">✗</span>Soja y derivados</li>
+        </ul>
+      </div>
+
+      <div class="card" style="background:rgba(78,203,168,0.06);border:1px solid rgba(78,203,168,0.2);">
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;">
+          💡 <strong style="color:var(--accent);">Nota:</strong> Este menú base aplica todos los días.
+          Las opciones se mantienen durante los 21 días del reto. Varía entre las opciones disponibles
+          para no aburrirte y mantener la adherencia al protocolo.
+        </p>
+      </div>
+    </div>
+
+    <!-- TAB 3: MANUAL -->
+    <div class="tab" id="tab-manual">
+      <h2 class="section-title">Manual Sin Inflamación</h2>
+      <p class="section-sub">Tu guía completa para nutrir tu tiroides</p>
+
+      <div class="card" style="background:rgba(78,203,168,0.08);border:1.5px solid rgba(78,203,168,0.25);">
+        <p style="font-size:14px;color:#d1d5db;line-height:1.7;">
+          Tu tiroides es una glándula con forma de mariposa que regula tu metabolismo, energía, temperatura y ritmo cardíaco. Cuando se inflama, todo tu cuerpo se ralentiza.
+        </p>
+      </div>
+
+      <div class="expand-card open" id="expand-1">
+        <div class="expand-header" onclick="toggleExpand(1)">
+          <div class="expand-left">
+            <div class="expand-icon">🚨</div>
+            <div>
+              <div class="expand-title">Alimentos Disparadores</div>
+              <div class="expand-sub">Estos alimentos inflaman tus células y bloquean tus hormonas</div>
+            </div>
+          </div>
+          <div class="expand-chevron">▼</div>
+        </div>
+        <div class="expand-body">
+          <div class="inner-item">
+            <div class="inner-title">Azúcares y Edulcorantes</div>
+            <div class="inner-desc">Los azúcares refinados y edulcorantes artificiales aumentan la inflamación sistémica. Provocan picos de glucosa que estresan el sistema endocrino, empeorando los síntomas tiroideos.</div>
+          </div>
+          <div class="inner-item">
+            <div class="inner-title">Alimentos Ultraprocesados</div>
+            <div class="inner-desc">Contienen aditivos químicos, conservantes y grasas trans que dañan la función tiroidea. Generan respuestas inflamatorias que empeoran la hinchazón y dificultan el bienestar.</div>
+          </div>
+          <div class="inner-item">
+            <div class="inner-title">Exceso de Sodio y Soja</div>
+            <div class="inner-desc">El sodio en exceso favorece la retención de líquidos. La soja puede interferir con la absorción hormonal. Usa sal común sin yodo y evita productos de soja.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-card" id="expand-2">
+        <div class="expand-header" onclick="toggleExpand(2)">
+          <div class="expand-left">
+            <div class="expand-icon">✅</div>
+            <div>
+              <div class="expand-title">Alimentos Protectores</div>
+              <div class="expand-sub">Estos alimentos nutren tu tiroides y reducen la inflamación</div>
+            </div>
+          </div>
+          <div class="expand-chevron">▼</div>
+        </div>
+        <div class="expand-body">
+          <div class="inner-item">
+            <div class="inner-title">Verduras Sin Almidón (cocidas)</div>
+            <div class="inner-desc">Espinacas, espárragos, zanahorias y pimientos cocidos. Ricos en antioxidantes que protegen la tiroides. Siempre cocinar las crucíferas.</div>
+          </div>
+          <div class="inner-item">
+            <div class="inner-title">Proteínas de Calidad</div>
+            <div class="inner-desc">Pollo, pavo, huevos (clara), legumbres bien cocidas. Proporcionan aminoácidos esenciales para la producción de hormonas tiroideas.</div>
+          </div>
+          <div class="inner-item">
+            <div class="inner-title">Grasas Saludables</div>
+            <div class="inner-desc">Aguacate, aceite de oliva extra virgen, nueces de Brasil (1-2 al día). Las nueces de Brasil son la mejor fuente de selenio para la tiroides.</div>
+          </div>
+          <div class="inner-item">
+            <div class="inner-title">Cereales Integrales</div>
+            <div class="inner-desc">Quinoa, arroz integral y avena aportan energía sostenida sin picos de glucosa.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-card" id="expand-3">
+        <div class="expand-header" onclick="toggleExpand(3)">
+          <div class="expand-left">
+            <div class="expand-icon">⚠️</div>
+            <div>
+              <div class="expand-title">Alimentos Bociógenos</div>
+              <div class="expand-sub">Consumir cocidos y con moderación</div>
+            </div>
+          </div>
+          <div class="expand-chevron">▼</div>
+        </div>
+        <div class="expand-body">
+          <div class="inner-item">
+            <div class="inner-desc">Col, brócoli, coliflor, coles de Bruselas y kale contienen glucosinolatos que pueden interferir con el yodo cuando se consumen crudos en grandes cantidades. La solución es simple: cocínalos siempre. El calor elimina el efecto bociógeno y te permite aprovechar todos sus beneficios nutricionales.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;margin-bottom:12px;">💡 Reglas de Oro</h3>
+        <ul class="rules-list">
+          <li><span class="rule-num">1</span>Bebe al menos 2 litros de agua al día</li>
+          <li><span class="rule-num">2</span>Usa solo sal común (sin yodo) en tus preparaciones</li>
+          <li><span class="rule-num">3</span>Lee las etiquetas: evita carragenano, agar-agar y sal yodada</li>
+          <li><span class="rule-num">4</span>Cocina en casa siempre que puedas, evita restaurantes</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- TAB 4: ENERGÍA -->
+    <div class="tab" id="tab-energia">
+      <h2 class="section-title">Energía y Claridad Mental</h2>
+      <p class="section-sub">Recupera tu fuerza día a día</p>
+
+      <div class="card">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;margin-bottom:12px;">¿Cuándo lo notarás?</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-label">Días 1-3</div>
+            <div class="tl-text">Mayor claridad mental y concentración desde los primeros días</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-label">Días 4-5</div>
+            <div class="tl-text">Reducción del cansancio crónico y mejor estado de ánimo</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--gold);"></div>
+            <div class="tl-label" style="color:var(--gold);">Días 6-7</div>
+            <div class="tl-text">Aumento en productividad. La neblina empieza a disiparse</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-card" id="expand-e1">
+        <div class="expand-header" onclick="toggleExpandById('expand-e1')">
+          <div class="expand-left">
+            <div class="expand-icon">😴</div>
+            <div>
+              <div class="expand-title">Paso 1: Optimiza tu Sueño</div>
+              <div class="expand-sub">7-8 horas de calidad, horario fijo</div>
+            </div>
+          </div>
+          <div class="expand-chevron">▼</div>
+        </div>
+        <div class="expand-body">
+          <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+            Duerme entre 7 y 8 horas cada noche. Tu cerebro consolida recuerdos, elimina toxinas y se prepara para el día. Acuéstate y levántate a la misma hora, incluso los fines de semana.
+          </p>
+          <div class="option-chips">
+            <span class="option-chip">🕐 Horario fijo</span>
+            <span class="option-chip">🌑 Ambiente oscuro y fresco</span>
+            <span class="option-chip">📵 Sin pantallas 60 min antes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-card" id="expand-e2">
+        <div class="expand-header" onclick="toggleExpandById('expand-e2')">
+          <div class="expand-left">
+            <div class="expand-icon">🧠</div>
+            <div>
+              <div class="expand-title">Paso 2: Aliméntate para tu Mente</div>
+              <div class="expand-sub">Vitaminas B y hidratación constante</div>
+            </div>
+          </div>
+          <div class="expand-chevron">▼</div>
+        </div>
+        <div class="expand-body">
+          <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+            Las vitaminas B1, B6 y B12 son fundamentales para la función cerebral. La hidratación constante es igualmente crucial: un cerebro deshidratado pierde rendimiento cognitivo.
+          </p>
+          <div class="food-grid-2">
+            <div class="food-g-item">
+              <div class="food-g-emoji">🐟</div>
+              <div class="food-g-name">Pescado graso</div>
+              <div class="food-g-desc">Omega-3 para función cerebral</div>
+            </div>
+            <div class="food-g-item">
+              <div class="food-g-emoji">🥜</div>
+              <div class="food-g-name">Nueces y semillas</div>
+              <div class="food-g-desc">Vitamina E antioxidante</div>
+            </div>
+            <div class="food-g-item">
+              <div class="food-g-emoji">🥦</div>
+              <div class="food-g-name">Vegetales verdes</div>
+              <div class="food-g-desc">Complejo B esencial</div>
+            </div>
+            <div class="food-g-item">
+              <div class="food-g-emoji">🍊</div>
+              <div class="food-g-name">Frutas cítricas</div>
+              <div class="food-g-desc">Vitamina C y antioxidantes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-card" id="expand-e3">
+        <div class="expand-header" onclick="toggleExpandById('expand-e3')">
+          <div class="expand-left">
+            <div class="expand-icon">🏃</div>
+            <div>
+              <div class="expand-title">Paso 3: Movimiento Consciente</div>
+              <div class="expand-sub">30 min al día de actividad suave</div>
+            </div>
+          </div>
+          <div class="expand-chevron">▼</div>
+        </div>
+        <div class="expand-body">
+          <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+            30 minutos de caminata mejoran el ánimo y la concentración. El ejercicio aumenta el flujo sanguíneo cerebral y estimula neurotransmisores.
+          </p>
+          <div class="option-chips">
+            <span class="option-chip">🚶 Caminatas diarias</span>
+            <span class="option-chip">🧘 Estiramientos</span>
+            <span class="option-chip">💪 Fuerza suave</span>
+            <span class="option-chip">🚴 Cardio moderado</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-alert">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;margin-bottom:12px;">⚠️ Ladrones de Energía</h3>
+        <div class="strategy-card" style="background:#1a0d0d;">
+          <div class="strategy-title"><span>🔀</span> Multitasking excesivo</div>
+          <div class="strategy-desc">Reduce la concentración hasta un 40%</div>
+        </div>
+        <div class="strategy-card" style="background:#1a0d0d;">
+          <div class="strategy-title"><span>🍷</span> Alcohol</div>
+          <div class="strategy-desc">Deteriora la memoria y la calidad del sueño</div>
+        </div>
+        <div class="strategy-card" style="background:#1a0d0d;">
+          <div class="strategy-title"><span>😰</span> Estrés sin gestión</div>
+          <div class="strategy-desc">Disminuye dramáticamente la función cognitiva</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SUEÑO -->
+    <div class="tab" id="tab-sueno">
+      <h2 class="section-title">Mapa del Sueño y Cortisol</h2>
+      <p class="section-sub">Entiende tu ciclo hormonal nocturno</p>
+
+      <div class="card">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;margin-bottom:12px;">Ciclo del Cortisol</h3>
+        <div class="cortisol-timeline">
+          <div class="ct-item">
+            <div class="ct-time">6-8 AM</div>
+            <div class="ct-emoji">🌅</div>
+            <div class="ct-text"><strong>Pico matutino</strong> — Tu cortisol está en su punto más alto. Energía y alerta para comenzar el día.</div>
+          </div>
+          <div class="ct-item">
+            <div class="ct-time">12-16 PM</div>
+            <div class="ct-emoji">📉</div>
+            <div class="ct-text"><strong>Descenso gradual</strong> — Los niveles disminuyen progresivamente. Actividad moderada.</div>
+          </div>
+          <div class="ct-item">
+            <div class="ct-time">22-2 AM</div>
+            <div class="ct-emoji">🌙</div>
+            <div class="ct-text"><strong>Niveles mínimos</strong> — El cortisol debe estar bajo. Momento de reparación celular y quema de grasa nocturna.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-alert">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;margin-bottom:8px;color:#ef4444;">⚠️ El Bloqueo Silencioso</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;">
+          Cuando el cortisol permanece elevado de noche, bloquea la conversión de T4 en T3, la hormona activa que tu cuerpo necesita. Tu metabolismo entra en modo de conservación, almacenando grasa en lugar de quemarla.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;margin-bottom:12px;">4 Estrategias para Regularizar</h3>
+        <div class="strategy-card">
+          <div class="strategy-title"><span>⏰</span> Horarios regulares</div>
+          <div class="strategy-desc">Acuéstate antes de medianoche. La consistencia es más importante que la duración. Objetivo: 7-9 horas.</div>
+        </div>
+        <div class="strategy-card">
+          <div class="strategy-title"><span>🌞</span> Gestión de luz</div>
+          <div class="strategy-desc">15-30 minutos de luz natural por la mañana. Evita pantallas 2 horas antes de dormir o usa filtros de luz azul.</div>
+        </div>
+        <div class="strategy-card">
+          <div class="strategy-title"><span>🧘</span> Manejo del estrés</div>
+          <div class="strategy-desc">10-20 minutos de meditación, respiración profunda o yoga suave al día. No hagas ejercicio intenso cerca de la noche.</div>
+        </div>
+        <div class="strategy-card">
+          <div class="strategy-title"><span>🥗</span> Nutrición nocturna</div>
+          <div class="strategy-desc">Cena ligera mínimo 3 horas antes de dormir. Limita cafeína después de las 14h. Evita alcohol.</div>
+        </div>
+      </div>
+
+      <div class="card card-dark2">
+        <h3 style="font-family:'Montserrat',sans-serif;font-size:15px;font-weight:800;margin-bottom:10px;">🍵 Infusión Nocturna Anti-Cortisol</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;">
+          1 bolsita de té de manzanilla + ¼ cdita de ashwagandha en polvo + miel al gusto. Consumir 30 minutos antes de dormir. La ashwagandha reduce el cortisol nocturno de forma natural.
+        </p>
+      </div>
+    </div>
+
+    <!-- TAB 6: BONOS -->
+    <div class="tab" id="tab-bonos">
+      <h2 class="section-title">Tus Bonos Exclusivos</h2>
+      <p class="section-sub">Todo incluido en tu Reto Dieta de la Tiroides</p>
+
+      <!-- Bono 1 -->
+      <div class="bonus-card" id="bonus-1">
+        <div class="bonus-header" onclick="toggleBonus(1)">
+          <div class="bonus-left">
+            <div class="bonus-emoji">💇</div>
+            <div>
+              <div class="bonus-title">SOS Cabello, Piel y Uñas</div>
+              <div class="bonus-badge">BONO EXCLUSIVO #1</div>
+            </div>
+          </div>
+          <div class="bonus-chevron">▼</div>
+        </div>
+        <div class="bonus-body">
+          <p class="bonus-intro">La salud del cabello, piel y uñas no depende solo de tratamientos externos. La verdadera transformación comienza con micronutrientes esenciales que alimentan tus células desde adentro.</p>
+          <div class="bonus-section">Los 5 Nutrientes Esenciales</div>
+          <div class="bonus-step">
+            <div class="bonus-step-title">🍊 Vitamina C</div>
+            <div class="bonus-step-desc">Cofactor esencial en la síntesis de colágeno. Neutraliza radicales libres y mejora la absorción de hierro. Fuentes: cítricos, pimientos, frutas del bosque.</div>
+          </div>
+          <div class="bonus-step">
+            <div class="bonus-step-title">🔩 Zinc</div>
+            <div class="bonus-step-desc">Fundamental para el crecimiento capilar. Inhibe la enzima que convierte testosterona en DHT, responsable de la caída del cabello. Fuentes: semillas de calabaza, legumbres, nueces.</div>
+          </div>
+          <div class="bonus-step">
+            <div class="bonus-step-title">🩸 Hierro</div>
+            <div class="bonus-step-desc">Los folículos pilosos necesitan oxígeno constante. Niveles bajos de ferritina generan caída excesiva. Fuentes: carnes magras, legumbres, espinacas (con vitamina C).</div>
+          </div>
+          <div class="bonus-step">
+            <div class="bonus-step-title">💊 Biotina (Vit B7)</div>
+            <div class="bonus-step-desc">Cofactor en la síntesis de queratina. Su deficiencia causa cabello quebradizo y piel seca. Fuentes: huevos (clara), nueces, aguacate.</div>
+          </div>
+          <div class="bonus-step">
+            <div class="bonus-step-title">✨ L-Cistina</div>
+            <div class="bonus-step-desc">Aminoácido azufrado que forma los puentes que dan resistencia al cabello. Fuentes: pollo, pavo, huevos, legumbres.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bono 2 -->
+      <div class="bonus-card" id="bonus-2">
+        <div class="bonus-header" onclick="toggleBonus(2)">
+          <div class="bonus-left">
+            <div class="bonus-emoji">🛒</div>
+            <div>
+              <div class="bonus-title">Lista de Compras Inteligente</div>
+              <div class="bonus-badge">BONO EXCLUSIVO #2</div>
+            </div>
+          </div>
+          <div class="bonus-chevron">▼</div>
+        </div>
+        <div class="bonus-body">
+          <p class="bonus-intro">Compra exactamente lo que tu metabolismo necesita. Toca cada ítem para marcarlo como comprado.</p>
+
+          <div class="shop-section-title">🥩 Proteínas</div>
+          <div id="shop-list">
+            <div class="shop-item" data-key="pollo" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Pollo (sin procesar)</span></div>
+            <div class="shop-item" data-key="pavo" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Pavo (sin procesar)</span></div>
+            <div class="shop-item" data-key="huevos" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Huevos (solo claras)</span></div>
+            <div class="shop-item" data-key="legumbres" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Legumbres (lentejas, garbanzos)</span></div>
+
+            <div class="shop-section-title">🥬 Vegetales (cocinar siempre)</div>
+            <div class="shop-item" data-key="espinacas" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Espinacas</span></div>
+            <div class="shop-item" data-key="zanahorias" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Zanahorias</span></div>
+            <div class="shop-item" data-key="esparragos" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Espárragos</span></div>
+            <div class="shop-item" data-key="pimientos" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Pimientos</span></div>
+            <div class="shop-item" data-key="brocoli" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Brócoli (cocido)</span></div>
+            <div class="shop-item" data-key="coliflor" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Coliflor (cocida)</span></div>
+
+            <div class="shop-section-title">🌾 Cereales y granos</div>
+            <div class="shop-item" data-key="arroz" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Arroz integral</span></div>
+            <div class="shop-item" data-key="avena" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Avena</span></div>
+            <div class="shop-item" data-key="quinoa" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Quinoa</span></div>
+            <div class="shop-item" data-key="pan" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Pan sin sal</span></div>
+
+            <div class="shop-section-title">🥑 Grasas saludables</div>
+            <div class="shop-item" data-key="aguacate" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Aguacate</span></div>
+            <div class="shop-item" data-key="aove" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Aceite de oliva extra virgen</span></div>
+            <div class="shop-item" data-key="nueces" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Nueces de Brasil (pocas)</span></div>
+            <div class="shop-item" data-key="chia" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Semillas de chía</span></div>
+
+            <div class="shop-section-title">🍎 Frutas</div>
+            <div class="shop-item" data-key="manzana" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Manzana</span></div>
+            <div class="shop-item" data-key="pera" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Pera</span></div>
+            <div class="shop-item" data-key="arandanos" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Arándanos</span></div>
+            <div class="shop-item" data-key="limones" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Limones</span></div>
+            <div class="shop-item" data-key="naranjas" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Naranjas</span></div>
+
+            <div class="shop-section-title">🧂 Condimentos</div>
+            <div class="shop-item" data-key="sal-comun" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Sal común SIN yodo ⚠️ muy importante</span></div>
+            <div class="shop-item" data-key="curcuma" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Cúrcuma</span></div>
+            <div class="shop-item" data-key="pimienta" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Pimienta</span></div>
+            <div class="shop-item" data-key="hierbas" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Hierbas aromáticas</span></div>
+            <div class="shop-item" data-key="miel" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Miel natural</span></div>
+
+            <div class="shop-section-title">☕ Bebidas</div>
+            <div class="shop-item" data-key="cafe" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Café (sin lácteos)</span></div>
+            <div class="shop-item" data-key="te-verde" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Té verde</span></div>
+            <div class="shop-item" data-key="manzanilla" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Té de manzanilla</span></div>
+            <div class="shop-item" data-key="ashwagandha" onclick="toggleShop(this)"><div class="shop-check"></div><span class="shop-label">Ashwagandha en polvo</span></div>
+          </div>
+
+          <div class="shop-section-title" style="color:#ef4444;">❌ NO comprar</div>
+          <div class="shop-avoid-item">✗ Sal yodada</div>
+          <div class="shop-avoid-item">✗ Productos lácteos</div>
+          <div class="shop-avoid-item">✗ Pescados de mar y mariscos</div>
+          <div class="shop-avoid-item">✗ Soja y derivados</div>
+          <div class="shop-avoid-item">✗ Alimentos ultraprocesados</div>
+        </div>
+      </div>
+
+      <!-- Bono 3 -->
+      <div class="bonus-card" id="bonus-3">
+        <div class="bonus-header" onclick="toggleBonus(3)">
+          <div class="bonus-left">
+            <div class="bonus-emoji">🥤</div>
+            <div>
+              <div class="bonus-title">Recetario de Batidos Metabólicos</div>
+              <div class="bonus-badge">BONO EXCLUSIVO #3</div>
+            </div>
+          </div>
+          <div class="bonus-chevron">▼</div>
+        </div>
+        <div class="bonus-body">
+          <p class="bonus-intro">5 batidos que activan tu metabolismo en minutos.</p>
+
+          <div class="batido-card">
+            <div class="batido-title">🥬 Verde Termogénico Express</div>
+            <div class="batido-label">Ingredientes</div>
+            <div class="batido-ing">1 taza espinacas · ½ pepino · 1 cdita jengibre rallado · ½ taza piña · jugo ½ limón · 1 taza agua fría</div>
+            <div class="batido-benefit">⚡ Acelera el metabolismo y reduce la inflamación. El jengibre actúa como termogénico natural. Preparación: 3 minutos.</div>
+          </div>
+
+          <div class="batido-card">
+            <div class="batido-title">🫐 Energía Sostenida con Frutos Rojos</div>
+            <div class="batido-label">Ingredientes</div>
+            <div class="batido-ing">1 taza frutos rojos congelados · ½ plátano · 1 taza té verde frío · 1 cdita linaza molida</div>
+            <div class="batido-benefit">💪 Antioxidantes + fibra para energía prolongada. Ideal para media mañana o después de ejercicio.</div>
+          </div>
+
+          <div class="batido-card">
+            <div class="batido-title">🍋 Detox y Anti-Retención</div>
+            <div class="batido-label">Ingredientes</div>
+            <div class="batido-ing">2 rodajas piña natural · 3 ramas apio fresco · ½ pepino · jugo 1 limón · agua al gusto</div>
+            <div class="batido-benefit">🌊 Efecto diurético y antiinflamatorio. Elimina toxinas y reduce la hinchazón abdominal.</div>
+          </div>
+
+          <div class="batido-card">
+            <div class="batido-title">🍎 Saciedad y Metabolismo Activo</div>
+            <div class="batido-label">Ingredientes</div>
+            <div class="batido-ing">1 taza espinacas · 1 manzana verde con cáscara · 1 plátano mediano · 1 cda semillas de chía · agua o leche vegetal</div>
+            <div class="batido-benefit">🎯 Proteína + fibra para saciedad prolongada. Las semillas de chía se expanden en el estómago.</div>
+          </div>
+
+          <div class="batido-card">
+            <div class="batido-title">🫐 Antioxidante Cardioprotector</div>
+            <div class="batido-label">Ingredientes</div>
+            <div class="batido-ing">1 puñado arándanos frescos · 1 puñado frambuesas · 1 naranja exprimida · ½ taza agua o hielo</div>
+            <div class="batido-benefit">❤️ Protege las arterias y combate la retención de líquidos. Ideal para días con poca energía.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bono 4 -->
+      <div class="bonus-card" id="bonus-4">
+        <div class="bonus-header" onclick="toggleBonus(4)">
+          <div class="bonus-left">
+            <div class="bonus-emoji">🔬</div>
+            <div>
+              <div class="bonus-title">Guía de Análisis Médicos</div>
+              <div class="bonus-badge">BONO EXCLUSIVO #4</div>
+            </div>
+          </div>
+          <div class="bonus-chevron">▼</div>
+        </div>
+        <div class="bonus-body">
+          <p class="bonus-intro">Aprende a pedir las pruebas correctas a tu médico.</p>
+
+          <div class="card card-alert" style="margin-bottom:14px;">
+            <h4 style="font-size:14px;font-weight:700;margin-bottom:8px;">¿Por qué no basta con la TSH?</h4>
+            <p style="font-size:13px;color:var(--muted);line-height:1.6;">La TSH es el "termómetro" de la tiroides, pero no revela toda la historia. Muchas mujeres tienen síntomas reales con TSH normal. Las alteraciones en T3, T4 o anticuerpos pasan desapercibidas si solo se mide la TSH.</p>
+          </div>
+
+          <div class="bonus-section">El Panel Completo que Necesitas</div>
+          <div class="analysis-item">
+            <div class="analysis-num">01</div>
+            <div class="analysis-name">TSH (hormona estimulante de tiroides)</div>
+          </div>
+          <div class="analysis-item">
+            <div class="analysis-num">02</div>
+            <div class="analysis-name">T3 libre y T3 total</div>
+          </div>
+          <div class="analysis-item">
+            <div class="analysis-num">03</div>
+            <div class="analysis-name">T4 libre y T4 total</div>
+          </div>
+          <div class="analysis-item">
+            <div class="analysis-num">04</div>
+            <div class="analysis-name">Anticuerpos anti-TPO</div>
+          </div>
+
+          <div class="bonus-section">Cómo Interpretar tus Resultados</div>
+          <div class="interp-item">
+            <div class="interp-trigger">TSH alta + T4 baja</div>
+            <div class="interp-meaning">Hipotiroidismo primario. Tu tiroides no produce suficientes hormonas.</div>
+          </div>
+          <div class="interp-item">
+            <div class="interp-trigger">TSH baja + T4 alta</div>
+            <div class="interp-meaning">Hipertiroidismo. Tu tiroides está sobreactiva.</div>
+          </div>
+          <div class="interp-item">
+            <div class="interp-trigger">Anti-TPO elevados</div>
+            <div class="interp-meaning">Enfermedad autoinmune (Hashimoto). Tu sistema inmune está atacando tu tiroides.</div>
+          </div>
+          <div class="interp-item">
+            <div class="interp-trigger">T4 normal + T3 baja</div>
+            <div class="interp-meaning">Problema de conversión T4→T3. Muy común, raramente medido.</div>
+          </div>
+
+          <div class="tip-box">⚕️ <strong>Nota importante:</strong> Esta es una guía educativa. Siempre consulta con tu endocrinólogo para un diagnóstico preciso.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- Bottom Nav -->
+  <div id="bottom-nav">
+    <button class="nav-item active" id="nav-ventanas" onclick="switchTab('ventanas')">
+      <span class="nav-icon">🌅</span>
+      <span class="nav-label">Ventanas</span>
+    </button>
+    <button class="nav-item" id="nav-menu" onclick="switchTab('menu')">
+      <span class="nav-icon">🥗</span>
+      <span class="nav-label">Menú</span>
+    </button>
+    <button class="nav-item" id="nav-manual" onclick="switchTab('manual')">
+      <span class="nav-icon">📖</span>
+      <span class="nav-label">Manual</span>
+    </button>
+    <button class="nav-item" id="nav-energia" onclick="switchTab('energia')">
+      <span class="nav-icon">⚡</span>
+      <span class="nav-label">Energía</span>
+    </button>
+    <button class="nav-item" id="nav-sueno" onclick="switchTab('sueno')">
+      <span class="nav-icon">🌙</span>
+      <span class="nav-label">Sueño</span>
+    </button>
+    <button class="nav-item" id="nav-bonos" onclick="switchTab('bonos')">
+      <span class="nav-icon">🎁</span>
+      <span class="nav-label">Bonos</span>
+    </button>
+  </div>
+</div>
+
+<div id="cortisol-toast"></div>
+
+<script>
+// ── HELPERS ──
+const LS = {
+  get: k => { try { return localStorage.getItem(k); } catch(e) { return null; } },
+  set: (k,v) => { try { localStorage.setItem(k, v); } catch(e) {} },
+  getJSON: k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch(e) { return null; } },
+  setJSON: (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+};
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function formatDate(d) {
+  const days = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return days[d.getDay()]+', '+d.getDate()+' de '+months[d.getMonth()];
+}
+
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return '¡Buenos días, ';
+  if (h < 19) return '¡Buenas tardes, ';
+  return '¡Buenas noches, ';
+}
+
+// ── ONBOARDING ──
+let currentSlide = 1;
+const TOTAL_SLIDES = 3;
+
+function nextSlide() {
+  if (currentSlide < TOTAL_SLIDES) {
+    document.getElementById('slide-'+currentSlide).classList.remove('active');
+    currentSlide++;
+    document.getElementById('slide-'+currentSlide).classList.add('active');
+    updateDots();
+    if (currentSlide === TOTAL_SLIDES) {
+      document.getElementById('ob-next-btn').textContent = 'COMENZAR →';
+      document.getElementById('ob-next-btn').onclick = skipToName;
+    }
+  }
+}
+
+function skipToName() {
+  for (let i = 1; i <= TOTAL_SLIDES; i++) document.getElementById('slide-'+i).classList.remove('active');
+  document.getElementById('onboarding-dots').style.display = 'none';
+  document.getElementById('ob-next-btn').style.display = 'none';
+  document.getElementById('ob-skip-btn').style.display = 'none';
+  document.getElementById('name-screen').classList.add('active');
+}
+
+function updateDots() {
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d,i) => d.classList.toggle('active', i === currentSlide - 1));
+}
+
+function startProtocol() {
+  const nameInput = document.getElementById('user-name-input').value.trim();
+  const name = nameInput || 'Amiga';
+  LS.set('tiroides_name', name);
+  LS.set('tiroides_onboarded', 'true');
+  if (!LS.get('tiroides_start_date')) LS.set('tiroides_start_date', todayKey());
+  launchApp(name);
+}
+
+// ── LAUNCH APP ──
+function launchApp(name) {
+  document.getElementById('onboarding').classList.add('hidden');
+  document.getElementById('app').classList.add('active');
+  initApp(name);
+}
+
+function initApp(name) {
+  const greetEl = document.getElementById('greeting');
+  greetEl.innerHTML = getGreeting() + '<span id="greeting-name">' + name + '</span>!';
+
+  const now = new Date();
+  document.getElementById('today-date').textContent = formatDate(now);
+  document.getElementById('ritual-date-label').textContent = formatDate(now);
+
+  const startStr = LS.get('tiroides_start_date') || todayKey();
+  const start = new Date(startStr + 'T12:00:00');
+  const dayN = Math.max(1, Math.round((now - start) / 86400000) + 1);
+  document.getElementById('day-n').textContent = 'Día ' + dayN + ' de tu protocolo';
+
+  document.getElementById('streak-count').textContent = calculateStreak();
+
+  loadStepState();
+  loadMenuStats();
+  loadShoppingList();
+}
+
+// ── RITUAL STEPS ──
+const TOTAL_STEPS = 5;
+const stepState = {};
+
+function loadStepState() {
+  const today = todayKey();
+  const saved = LS.getJSON('tiroides_steps_' + today) || {};
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    stepState[i] = !!saved[i];
+    applyStepUI(i);
+  }
+  updateProgress();
+  if (LS.get('tiroides_ritual_' + today) === 'true') showCompleteBanner(false);
+}
+
+function toggleStep(n) {
+  stepState[n] = !stepState[n];
+  applyStepUI(n);
+  saveStepState();
+  updateProgress();
+  checkAllDone();
+}
+
+function applyStepUI(n) {
+  const card = document.getElementById('step-' + n);
+  const check = document.getElementById('check-' + n);
+  if (stepState[n]) {
+    card.classList.add('done');
+    check.textContent = '✓';
+  } else {
+    card.classList.remove('done');
+    check.textContent = '';
+  }
+}
+
+function saveStepState() {
+  LS.setJSON('tiroides_steps_' + todayKey(), stepState);
+}
+
+function updateProgress() {
+  const done = Object.values(stepState).filter(Boolean).length;
+  const pct = Math.round((done / TOTAL_STEPS) * 100);
+  const circum = 2 * Math.PI * 27;
+  const offset = circum - (pct / 100) * circum;
+  document.getElementById('progress-ring').style.strokeDashoffset = offset;
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function checkAllDone() {
+  const allDone = Object.values(stepState).filter(Boolean).length === TOTAL_STEPS;
+  if (allDone) {
+    const today = todayKey();
+    if (LS.get('tiroides_ritual_' + today) !== 'true') {
+      LS.set('tiroides_ritual_' + today, 'true');
+      updateStreak();
+      launchConfetti();
+    }
+    showCompleteBanner(true);
+  }
+}
+
+function showCompleteBanner(animate) {
+  const banner = document.getElementById('complete-banner');
+  banner.classList.add('show');
+  if (!animate) banner.style.animation = 'none';
+}
+
+function updateStreak() {
+  let streak = calculateStreak();
+  LS.set('tiroides_streak', streak);
+  document.getElementById('streak-count').textContent = streak;
+}
+
+function calculateStreak() {
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if (LS.get('tiroides_ritual_' + k) === 'true') streak++;
+    else break;
+  }
+  return streak;
+}
+
+// ── CONFETTI ──
+function launchConfetti() {
+  const colors = ['#4ecba8','#fbbf24','#22c55e','#ffffff','#a78bfa'];
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-delay:${Math.random()*0.8}s;animation-duration:${1.5+Math.random()}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+}
+
+function showReminder() {
+  alert('⏰ Configurar Recordatorio\n\nPara no perderte tu protocolo:\n\n1. Agrega esta página a tu Pantalla de inicio\n2. Configura una alarma diaria para tu hora de despertar (ej. 7:00 AM)\n3. Etiquétala "🦋 Reto Tiroides"\n\n¡Tu racha depende de la constancia! ¡Éxito!');
+}
+
+// ── MENÚ STATS ──
+function loadMenuStats() {
+  const startStr = LS.get('tiroides_start_date') || todayKey();
+  const start = new Date(startStr + 'T12:00:00');
+  const now = new Date();
+  const dayN = Math.max(1, Math.round((now - start) / 86400000) + 1);
+  const completed = Math.min(dayN - 1, 21);
+  const remaining = Math.max(0, 21 - dayN + 1);
+
+  document.getElementById('menu-day-current').textContent = Math.min(dayN, 21);
+  document.getElementById('menu-day-completed').textContent = completed;
+  document.getElementById('menu-day-remaining').textContent = remaining;
+  document.getElementById('menu-today-title').textContent = 'Menú del Día ' + Math.min(dayN, 21);
+}
+
+// ── SHOPPING LIST ──
+function loadShoppingList() {
+  const saved = LS.getJSON('tiroides_shopping_list') || {};
+  document.querySelectorAll('.shop-item').forEach(item => {
+    const key = item.dataset.key;
+    if (saved[key]) {
+      item.classList.add('checked');
+      item.querySelector('.shop-check').textContent = '✓';
+    }
+  });
+}
+
+function toggleShop(el) {
+  const key = el.dataset.key;
+  const saved = LS.getJSON('tiroides_shopping_list') || {};
+  const isChecked = el.classList.contains('checked');
+  if (isChecked) {
+    el.classList.remove('checked');
+    el.querySelector('.shop-check').textContent = '';
+    delete saved[key];
+  } else {
+    el.classList.add('checked');
+    el.querySelector('.shop-check').textContent = '✓';
+    saved[key] = true;
+  }
+  LS.setJSON('tiroides_shopping_list', saved);
+}
+
+// ── EXPAND CARDS ──
+function toggleExpand(n) {
+  const card = document.getElementById('expand-' + n);
+  card.classList.toggle('open');
+}
+
+function toggleExpandById(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── BONUSES ──
+function toggleBonus(n) {
+  document.getElementById('bonus-' + n).classList.toggle('open');
+}
+
+// ── TABS ──
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const navBtn = document.getElementById('nav-' + name);
+  if (navBtn) {
+    navBtn.classList.add('active');
+    if (name === 'cortisol') navBtn.classList.add('nav-cortisol');
+  }
+  if (name === 'menu') loadMenuStats();
+}
+
+// ── CORTISOL UNLOCK ──
+function checkCortisolUnlock() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('unlock') === 'cortisol') {
+    LS.set('tiroides_cortisol_unlocked', 'true');
+    const clean = window.location.pathname + (window.location.hash || '');
+    history.replaceState(null, '', clean);
+    if (LS.get('tiroides_cortisol_toast_shown') !== 'true') {
+      LS.set('tiroides_cortisol_toast_shown', 'true');
+      setTimeout(() => showCortisolToast('⚡ ¡Protocolo de Reseteo del Cortisol desbloqueado! Accede a tu pestaña premium ahora.'), 1000);
+    }
+  }
+  if (LS.get('tiroides_cortisol_unlocked') === 'true') {
+    injectCortisolTab();
+  }
+}
+
+function showCortisolToast(msg) {
+  const el = document.getElementById('cortisol-toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function toggleModule(n) {
+  const card = document.getElementById('module-' + n);
+  document.querySelectorAll('.module-card').forEach(c => {
+    if (c.id !== 'module-' + n) c.classList.remove('open');
+  });
+  card.classList.toggle('open');
+}
+
+function injectCortisolTab() {
+  const content = document.getElementById('content');
+  const tabEl = document.createElement('div');
+  tabEl.className = 'tab';
+  tabEl.id = 'tab-cortisol';
+  tabEl.innerHTML = `
+    <span class="premium-badge">⚡ ACCESO PREMIUM — Protocolo de Reseteo del Cortisol</span>
+    <p class="section-sub" style="margin-bottom:16px;">Tu protocolo hormonal avanzado para eliminar el bloqueo silencioso que sabotea tu metabolismo.</p>
+
+    <div class="card" style="background:#1a150a;border:1.5px solid var(--gold);margin-bottom:14px;">
+      <div style="font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">MÓDULO ACTIVO HOY</div>
+      <div style="font-family:'Montserrat',sans-serif;font-size:16px;font-weight:800;margin-bottom:4px;">Rutina matutina anti-cortisol</div>
+      <div style="font-size:13px;color:var(--muted);">Menos de 8 minutos, antes del desayuno</div>
+    </div>
+
+    <!-- Módulo 1 -->
+    <div class="module-card border-gold" id="module-1">
+      <div class="module-header" onclick="toggleModule(1)">
+        <div class="module-left">
+          <div class="module-icon">🌅</div>
+          <div>
+            <div class="module-title">Guía de Regulación del Cortisol</div>
+            <div class="module-badge">MÓDULO 1</div>
+          </div>
+        </div>
+        <div class="module-chevron">▼</div>
+      </div>
+      <div class="module-body">
+        <p class="module-intro">Una rutina de mañana y noche de menos de 8 minutos total, diseñada para desactivar el modo de estrés y amplificar la limpieza hormonal de tu Reto Dieta.</p>
+        <div class="module-section">☀️ Rutina Matutina (antes del desayuno)</div>
+        <div class="module-step">
+          <div class="module-step-title">Paso 1 — Respiración de Activación (2 min)</div>
+          <div class="module-step-desc">Antes de levantarte, coloca una mano en el pecho y otra en el vientre. Inhala por la nariz 4 tiempos, expande el vientre. Sostén 4 tiempos. Exhala por la boca 6 tiempos. Repite 8 veces. Esto activa tu sistema parasimpático y previene el pico de cortisol matutino que bloquea el metabolismo.</div>
+        </div>
+        <div class="module-step">
+          <div class="module-step-title">Paso 2 — Agua Fría en Rostro y Muñecas (1 min)</div>
+          <div class="module-step-desc">Salpica agua fría en tu cara y muñecas por 60 segundos. Activa el reflejo de inmersión mamífero, que baja el cortisol rápidamente y aumenta la claridad mental. Hazlo ANTES de revisar el teléfono — la exposición a pantallas en los primeros 10 minutos eleva el cortisol hasta un 37%.</div>
+        </div>
+        <div class="module-step">
+          <div class="module-step-title">Paso 3 — Gratitud Activa (1 min)</div>
+          <div class="module-step-desc">Escribe o di en voz alta una cosa por la que estás agradecida y una cosa que esperas con alegría hoy. Reduce el cortisol hasta un 23% en 15 minutos al cambiar el cerebro del modo de amenaza al modo de recompensa.</div>
+        </div>
+        <div class="module-section">🌙 Rutina Nocturna (30 min antes de dormir)</div>
+        <div class="module-step">
+          <div class="module-step-title">Paso 1 — Apagar Pantallas (inmediato)</div>
+          <div class="module-step-desc">Apaga todas las pantallas 30 minutos antes de dormir. La luz azul suprime la melatonina y mantiene el cortisol elevado. Si debes usar pantalla, activa el modo nocturno.</div>
+        </div>
+        <div class="module-step">
+          <div class="module-step-title">Paso 2 — Relajación Muscular Progresiva (3 min)</div>
+          <div class="module-step-desc">Acostada, tensa cada grupo muscular por 5 segundos empezando por los pies, sube hasta los hombros. Esta técnica reduce el cortisol nocturno hasta un 31% y mejora significativamente la calidad del sueño.</div>
+        </div>
+        <div class="module-step">
+          <div class="module-step-title">Paso 3 — Diario de 3 Victorias (2 min)</div>
+          <div class="module-step-desc">Escribe 3 cosas que salieron bien hoy, sin importar cuán pequeñas. Esto cierra el bucle de estrés en tu sistema nervioso y previene que el cortisol se mantenga elevado durante la noche. La investigación muestra que esto reduce el cortisol de ayuno de la mañana siguiente un 18%.</div>
+        </div>
+        <div class="tip-box">💡 <strong>Consejo pro:</strong> Realiza tu rutina matutina ANTES de tus ventanas hormonales para máxima sinergia. La Respiración de Activación prepara tu hígado para procesar los nutrientes con mayor eficiencia.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 2 -->
+    <div class="module-card border-accent" id="module-2">
+      <div class="module-header" onclick="toggleModule(2)">
+        <div class="module-left">
+          <div class="module-icon">🧠</div>
+          <div>
+            <div class="module-title">Mapa del Hambre Emocional</div>
+            <div class="module-badge">MÓDULO 2</div>
+          </div>
+        </div>
+        <div class="module-chevron">▼</div>
+      </div>
+      <div class="module-body">
+        <p class="module-intro">El hambre emocional no es un defecto de carácter. Es una respuesta hormonal. Cuando el cortisol sube, baja la serotonina y dispara el antojo de alimentos de energía rápida. Tu cerebro literalmente se está automedicando. Este mapa te enseña a interrumpir esa respuesta en 60 segundos.</p>
+        <div class="module-section">🛑 Paso 1 — Pausa e identifica (10 seg)</div>
+        <div class="module-step">
+          <div class="module-step-desc">Cuando sientas el antojo, para. Pregúntate: ¿Tengo hambre física (estómago vacío) o hambre emocional (necesidad de confort)? El hambre emocional aparece de repente y exige algo específico. Si fue repentina y específica — es emocional. Continúa al paso 2.</div>
+        </div>
+        <div class="module-section">🌬️ Paso 2 — Localiza la sensación (15 seg)</div>
+        <div class="module-step">
+          <div class="module-step-desc">¿Dónde lo sientes en el cuerpo? ¿Tensión en el pecho, nudo en el estómago, inquietud general? Nombrar la sensación activa el córtex prefrontal y reduce automáticamente la urgencia emocional. No necesitas resolver la emoción. Solo nómbrala.</div>
+        </div>
+        <div class="module-section">💨 Paso 3 — Respira y reorienta (30 seg)</div>
+        <div class="module-step">
+          <div class="module-step-desc">5 respiraciones lentas y profundas. Esto baja el cortisol lo suficiente para recuperar el control. Levántate, cambia de habitación o bebe un vaso de agua fría. El agua fría reduce la intensidad del antojo hasta un 40%.</div>
+        </div>
+        <div class="module-section">✅ Paso 4 — Decide conscientemente</div>
+        <div class="module-step">
+          <div class="module-step-desc">Ahora toma una decisión consciente. Muchas mujeres descubren que después de los pasos 1-3, el antojo ya pasó o se redujo significativamente. Si continúa, elige un alimento del código alimentario hormonal en lugar de una opción alta en azúcar.</div>
+        </div>
+        <div class="tip-box">💡 Usa este mapa especialmente entre las 15-16h y las 21-22h, las dos ventanas de mayor caída de cortisol donde el hambre emocional es más intensa.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 3 -->
+    <div class="module-card border-blue" id="module-3">
+      <div class="module-header" onclick="toggleModule(3)">
+        <div class="module-left">
+          <div class="module-icon">🌙</div>
+          <div>
+            <div class="module-title">Acelerador de Sueño Profundo</div>
+            <div class="module-badge">MÓDULO 3</div>
+          </div>
+        </div>
+        <div class="module-chevron">▼</div>
+      </div>
+      <div class="module-body">
+        <p class="module-intro">Entre las 22h y las 2AM, tu cuerpo libera la mayor concentración de hormona de crecimiento, responsable de quemar grasa almacenada y reconstruir músculo. Pero esta liberación SOLO ocurre durante el sueño profundo. Si el cortisol está elevado de noche, suprime completamente esta liberación.</p>
+        <div class="module-section">🍽️ Alimentos que Favorecen el Sueño Profundo</div>
+        <div class="module-step">
+          <div class="module-step-title">🍠 Boniato / Camote (en la cena)</div>
+          <div class="module-step-desc">Carbohidratos complejos que elevan la serotonina naturalmente. Apoyan la caída nocturna del cortisol cuando se consumen en la cena.</div>
+        </div>
+        <div class="module-step">
+          <div class="module-step-title">🍫 Chocolate negro 85%+ (1 cuadrito)</div>
+          <div class="module-step-desc">Reduce el cortisol y eleva la serotonina. Un cuadrito a las 15h interrumpe el pico de cortisol de la tarde.</div>
+        </div>
+        <div class="module-step">
+          <div class="module-step-title">🌿 Té de manzanilla con ashwagandha</div>
+          <div class="module-step-desc">1 bolsita de manzanilla + ¼ cdita de ashwagandha en polvo + miel. La ashwagandha reduce el cortisol nocturno hasta un 28%. Tomar 30 minutos antes de dormir.</div>
+        </div>
+        <div class="module-section">🛏️ Entorno Ideal para el Sueño Profundo</div>
+        <div class="module-step">
+          <div class="module-step-desc">
+            🌡️ <strong>Temperatura:</strong> 18-20°C (fresco pero no frío)<br><br>
+            🌑 <strong>Oscuridad total</strong> — máscara de ojos si es necesario<br><br>
+            📵 <strong>Sin pantallas</strong> 30 min antes<br><br>
+            ☕ <strong>Sin cafeína</strong> después de las 14h
+          </div>
+        </div>
+        <div class="tip-box">💡 Intenta dormir antes de las 23h. El pico de hormona de crecimiento entre las 22h-2AM está fijado al reloj, no a cuándo te duermes. Cada hora de sueño antes de medianoche cuenta doble para la quema de grasa.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 4 Secreto -->
+    <div class="module-card border-secret" id="module-4">
+      <div class="module-header" onclick="toggleModule(4)">
+        <div class="module-left">
+          <div class="module-icon">🔒</div>
+          <div>
+            <div class="module-title">El Reset de la Tarde — Bono Secreto</div>
+            <div class="module-badge">SOLO MIEMBROS PREMIUM</div>
+          </div>
+        </div>
+        <div class="module-chevron">▼</div>
+      </div>
+      <div class="module-body">
+        <p class="module-intro">Las participantes de mi programa privado llaman a este método "el reset de la tarde". Es una combinación específica de tres ingredientes consumidos en un momento muy preciso que actúa directamente sobre la producción de cortisol.</p>
+        <div class="module-section">⏰ El Momento Exacto</div>
+        <div class="module-step">
+          <div class="module-step-desc">Entre las <strong>15h y las 16h</strong> — la ventana de mayor caída de serotonina y mayor pico de cortisol. Es exactamente cuando el antojo emocional es más fuerte y la concentración más baja.</div>
+        </div>
+        <div class="module-section">🧪 Los 3 Ingredientes</div>
+        <div class="module-step">
+          <div class="module-step-title">🍎 Vinagre de manzana (1 cda en agua tibia)</div>
+          <div class="module-step-desc">Estabiliza el azúcar en sangre y previene la caída de glucosa que dispara el cortisol. Tomar 15 min antes del resto.</div>
+        </div>
+        <div class="module-step">
+          <div class="module-step-title">🌿 Ashwagandha (¼ cdita en agua o té)</div>
+          <div class="module-step-desc">El adaptógeno más estudiado para reducir el cortisol. Bloquea el receptor de cortisol a nivel suprarrenal.</div>
+        </div>
+        <div class="module-step">
+          <div class="module-step-title">🍯 Miel cruda + chocolate 85% (1 cuadrito)</div>
+          <div class="module-step-desc">La miel eleva la serotonina de forma natural. El chocolate negro proporciona alivio inmediato del cortisol.</div>
+        </div>
+        <div class="module-section">📋 Preparación</div>
+        <div class="module-step">
+          <div class="module-step-desc">Mezcla el vinagre de manzana en un vaso de agua tibia. Añade la ashwagandha y tómalo. 15 minutos después, consume el cuadrito de chocolate con la miel. Esta secuencia crea un efecto sinérgico que interrumpe el pico de cortisol de la tarde y restaura la claridad mental.<br><br>⚠️ <strong>Consumir solo UNA vez al día, siempre entre las 15h y las 16h para máximo efecto.</strong></div>
+        </div>
+      </div>
+    </div>
+  `;
+  content.appendChild(tabEl);
+
+  const nav = document.getElementById('bottom-nav');
+  const btn = document.createElement('button');
+  btn.className = 'nav-item';
+  btn.id = 'nav-cortisol';
+  btn.innerHTML = '<span class="nav-icon">⚡</span><span class="nav-label">Cortisol</span>';
+  btn.onclick = () => switchTab('cortisol');
+  nav.appendChild(btn);
+}
+
+// ── BOOT ──
+(function boot() {
+  checkCortisolUnlock();
+  const onboarded = LS.get('tiroides_onboarded');
+  const name = LS.get('tiroides_name') || 'Amiga';
+  if (onboarded === 'true') {
+    launchApp(name);
+  }
+})();
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js')
+      .catch(err => console.log('SW registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>
